@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: enterprise-app
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: enterprise-app
+  template:
+    metadata:
+      labels:
+        app: enterprise-app
+    spec:
+      containers:
+        - name: frontend
+          image: enterprise-app-frontend:latest
+          ports:
+            - containerPort: 80
+        - name: backend
+          image: enterprise-app-backend:latest
+          ports:
+            - containerPort: 3000
+      restartPolicy: Always
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: enterprise-app-service
+spec:
+  selector:
+    app: enterprise-app
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+  type: LoadBalancer
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: default
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: blue-green-proxy
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: blue-green-proxy
+  template:
+    metadata:
+      labels:
+        app: blue-green-proxy
+    spec:
+      containers:
+        - name: proxy
+          image: nginx:latest
+          ports:
+            - containerPort: 80
+  strategy:
+    type: Recreate

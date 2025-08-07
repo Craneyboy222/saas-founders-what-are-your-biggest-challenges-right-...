@@ -1,0 +1,28 @@
+server:
+  load_balancer: enabled
+  auto_scaling:
+    min_instances: 2
+    max_instances: 10
+
+cdn:
+  provider: aws
+  distribution_id: YOUR_DISTRIBUTION_ID
+
+frontend:
+  code_splitting: true
+  lazy_loading: true
+
+monitoring:
+  tools:
+    - name: NewRelic
+    - name: Datadog
+
+performance_testing:
+  tools:
+    - name: JMeter
+    - name: k6
+
+metrics:
+  response_time: true
+  error_rate: true
+  throughput: true

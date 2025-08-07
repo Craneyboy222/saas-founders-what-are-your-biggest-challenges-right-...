@@ -1,0 +1,1 @@
+/* The specification does not include a Product model; possibly a placeholder for future development. This file will remain empty until further details are provided. */

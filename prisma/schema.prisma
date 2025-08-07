@@ -1,0 +1,65 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(uuid())
+  name          String
+  email         String    @unique
+  passwordHash  String
+  createdAt     DateTime  @default(now())
+  Customers     Customer[]
+  Campaigns     Campaign[]
+  Integrations  Integration[]
+}
+
+model Customer {
+  id        String  @id @default(uuid())
+  userId    String
+  name      String
+  email     String  @unique
+  segment   String
+  createdAt DateTime @default(now())
+  User      User     @relation(fields: [userId], references: [id])
+  @@index([userId])
+}
+
+model Campaign {
+  id          String  @id @default(uuid())
+  userId      String
+  name        String
+  description String
+  segment     String
+  status      String
+  createdAt   DateTime @default(now())
+  User        User     @relation(fields: [userId], references: [id])
+  Analytics   Analytics[]
+  @@index([userId])
+}
+
+model Analytics {
+  id         String  @id @default(uuid())
+  userId     String
+  campaignId String
+  metric     String
+  value      Float
+  timestamp  DateTime
+  User       User     @relation(fields: [userId], references: [id])
+  Campaign   Campaign @relation(fields: [campaignId], references: [id])
+  @@index([userId, campaignId])
+}
+
+model Integration {
+  id        String  @id @default(uuid())
+  userId    String
+  platform  String
+  apiKey    String
+  createdAt DateTime @default(now())
+  User      User     @relation(fields: [userId], references: [id])
+  @@index([userId])
+}

@@ -1,0 +1,28 @@
+apiVersion: monitoring.coreos.com/v1
+kind: Prometheus
+metadata:
+  name: prometheus
+spec:
+  replicas: 2
+  serviceAccountName: prometheus
+  serviceMonitorSelector:
+    matchLabels:
+      team: frontend
+---
+apiVersion: monitoring.coreos.com/v1
+kind: Grafana
+metadata:
+  name: grafana
+spec:
+  replicas: 1
+  serviceAccountName: grafana
+  securityContext:
+    runAsUser: 472
+  containers:
+    - name: grafana
+      image: grafana/grafana:latest
+      ports:
+        - containerPort: 3000
+      volumeMounts:
+        - name: grafana-storage
+          mountPath: /var/lib/grafana
